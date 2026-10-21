@@ -68,6 +68,14 @@ public class MemAppender extends AbstractAppender {
     }
 
     
+    static synchronized void resetForTesting() {
+        if (instance != null) {
+            instance.stop();
+            instance = null;
+        }
+    }
+
+    
     public synchronized int getMaxSize() {
         return maxSize;
     }

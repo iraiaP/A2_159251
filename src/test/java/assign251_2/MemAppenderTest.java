@@ -6,6 +6,8 @@ import org.apache.logging.log4j.core.impl.Log4jLogEvent;
 import org.apache.logging.log4j.core.layout.PatternLayout;
 import org.apache.logging.log4j.message.SimpleMessage;
 import org.junit.jupiter.api.Test;
+import org.apache.logging.log4j.Level;
+import org.junit.jupiter.api.BeforeEach;
 
 
 import java.util.ArrayList;
@@ -15,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /*
 
-| Code  | Meaning                        |
+| Code  | Meaning - except use $         |
 | ----- | ------------------------------ |
 | `%d`  | Date/time                      |
 | `%p`  | Log level (INFO, ERROR, DEBUG) |
@@ -28,8 +30,14 @@ import static org.junit.jupiter.api.Assertions.*;
 
 */
 
+
+
 public class MemAppenderTest {
 
+    @BeforeEach //reset MemApp before each test
+	void setUp() {
+		MemAppender.resetForTesting();
+	}
     @Test
     void testSingleton() {
 
@@ -104,37 +112,37 @@ public class MemAppenderTest {
     }
 
     @Test
-void testDiscardedLogCount() {
-    MemAppender appender = MemAppender.getInstance(
-            "MemoryAppender",
-            PatternLayout.newBuilder()
-                    .setPattern("%m%n")
-                    .build(),
-            new ArrayList<>(),
-            10
-    );
+  void testDiscardedLogCount() {                  
+      MemAppender appender = MemAppender.getInstance(                 
+             "MemoryAppender",
+                PatternLayout.newBuilder()
+                        .setPattern("%m%n")
+                        .build(),
+                new ArrayList<>(),
+                10
+        );
 
-    appender.clearLogs();
+        appender.clearLogs();
 
-    long before = appender.getDiscardedLogCount();
+        long before = appender.getDiscardedLogCount();
 
-    for (int i = 1; i <= 12; i++) {
-        LogEvent event = Log4jLogEvent.newBuilder()
-                .setMessage(new SimpleMessage("Log " + i))
-                .build();
+        for (int i = 1; i <= 12; i++) {
+                LogEvent event = Log4jLogEvent.newBuilder()
+                        .setMessage(new SimpleMessage("Log " + i))
+                        .build();
 
-        appender.append(event);
-    }
+                appender.append(event);
+        }
 
-    assertEquals(10, appender.getCurrentLogs().size());
-    assertEquals(
-            before + 2,
-            appender.getDiscardedLogCount()
-    );
-    }
+        assertEquals(10, appender.getCurrentLogs().size());
+                assertEquals(
+                before + 2,
+                appender.getDiscardedLogCount()
+        );
+        }
 
     
-@Test
+	@Test
     void testGetEventStrings() {
         MemAppender appender = MemAppender.getInstance(
                 "MemoryAppender",
@@ -160,12 +168,37 @@ void testDiscardedLogCount() {
             strings.get(0));
     }
 
+        
+    @Test
+    void testMemAppenderWithVelocityLayout() {
+		
+		VelocityLayout layout = new VelocityLayout("[$p] $m");
 
-    
-    
+		MemAppender appender = MemAppender.getInstance(
+			"VelocityMemAppender",
+			layout,
+			new ArrayList<>(),
+			10
+		);
+
+		LogEvent event = Log4jLogEvent.newBuilder()
+			.setLevel(Level.INFO)
+			.setMessage(new SimpleMessage("Integration test"))
+			.build();
+
+		appender.append(event);
+
+		assertEquals(
+			"[INFO] Integration test",
+			appender.getEventStrings().get(0)
+		);
+	}
 
 
 
 
 
-}
+
+
+
+        }

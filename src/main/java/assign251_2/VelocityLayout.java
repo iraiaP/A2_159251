@@ -4,6 +4,7 @@ import org.apache.logging.log4j.core.LogEvent;
 import org.apache.logging.log4j.core.layout.AbstractStringLayout;
 import org.apache.velocity.VelocityContext;
 import org.apache.velocity.app.VelocityEngine;
+import java.nio.charset.StandardCharsets;
 
 import java.io.StringWriter; 
 
@@ -13,7 +14,7 @@ public class VelocityLayout extends AbstractStringLayout {
     private String pattern;
 
     public VelocityLayout(String pattern) {
-        super(java.nio.charset.StandardCharsets.UTF_8);
+        super(StandardCharsets.UTF_8);
 
         this.engine = new VelocityEngine();
         this.engine.init();
