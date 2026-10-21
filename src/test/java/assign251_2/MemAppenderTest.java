@@ -6,8 +6,7 @@ import org.apache.logging.log4j.core.impl.Log4jLogEvent;
 import org.apache.logging.log4j.core.layout.PatternLayout;
 import org.apache.logging.log4j.message.SimpleMessage;
 import org.junit.jupiter.api.Test;
-import org.apache.logging.log4j.core.impl.Log4jLogEvent;
-import org.apache.logging.log4j.message.SimpleMessage;
+
 
 import java.util.ArrayList;
 import java.util.List;
@@ -36,8 +35,8 @@ public class MemAppenderTest {
 
         List<LogEvent> logs = new ArrayList<>();
         PatternLayout layout = PatternLayout.newBuilder()
-                .withPattern("%d %m %n")
-                .build();
+        .setPattern("%m%n")
+        .build();
 
         MemAppender first = MemAppender.getInstance(
                 "MemoryAppender", layout, logs, 10);
@@ -55,7 +54,7 @@ public class MemAppenderTest {
         MemAppender appender = MemAppender.getInstance(
                 "MemoryAppender",
                 PatternLayout.newBuilder()
-                        .withPattern("%m%n")
+                        .setPattern("%m%n")
                         .build(),
                 new ArrayList<>(),
                 10
@@ -81,7 +80,7 @@ public class MemAppenderTest {
     void testMaxSizeRemovesOldestLog() {
         MemAppender appender = MemAppender.getInstance(
                 "MemoryAppender",
-                PatternLayout.newBuilder().withPattern("%m%n").build(),
+                PatternLayout.newBuilder().setPattern("%m%n").build(),
                 new ArrayList<>(),
                 10
         );
@@ -103,6 +102,70 @@ public class MemAppenderTest {
                         .getMessage().getFormattedMessage()
         );
     }
+
+    @Test
+void testDiscardedLogCount() {
+    MemAppender appender = MemAppender.getInstance(
+            "MemoryAppender",
+            PatternLayout.newBuilder()
+                    .setPattern("%m%n")
+                    .build(),
+            new ArrayList<>(),
+            10
+    );
+
+    appender.clearLogs();
+
+    long before = appender.getDiscardedLogCount();
+
+    for (int i = 1; i <= 12; i++) {
+        LogEvent event = Log4jLogEvent.newBuilder()
+                .setMessage(new SimpleMessage("Log " + i))
+                .build();
+
+        appender.append(event);
+    }
+
+    assertEquals(10, appender.getCurrentLogs().size());
+    assertEquals(
+            before + 2,
+            appender.getDiscardedLogCount()
+    );
+    }
+
+    
+@Test
+    void testGetEventStrings() {
+        MemAppender appender = MemAppender.getInstance(
+                "MemoryAppender",
+                PatternLayout.newBuilder()
+                        .setPattern("%m%n")
+                        .build(),
+                new ArrayList<>(),
+                10
+        );
+
+        appender.clearLogs();
+
+        LogEvent event = Log4jLogEvent.newBuilder()
+                .setMessage(new SimpleMessage("Test message"))
+                .build();
+
+        appender.append(event);
+
+        List<String> strings = appender.getEventStrings();
+
+        assertEquals(1, strings.size());
+        assertEquals("Test message" + System.lineSeparator(),
+            strings.get(0));
+    }
+
+
+    
+    
+
+
+
 
 
 }

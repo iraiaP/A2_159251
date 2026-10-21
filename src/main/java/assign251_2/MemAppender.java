@@ -67,13 +67,36 @@ public class MemAppender extends AbstractAppender {
         return instance;
     }
 
+    
+    public synchronized int getMaxSize() {
+        return maxSize;
+    }
+
+    public synchronized void setMaxSize(int maxSize) {
+        if (maxSize <= 0) {
+            throw new IllegalArgumentException(
+                    "maxSize must be greater than zero"
+            );
+        }
+
+        this.maxSize = maxSize;
+
+        while (logs.size() > maxSize) {
+            logs.remove(0);
+            discardedLogCount++;
+        }
+    }
+
+    /*
+                Append 
+    */
     @Override
     public synchronized void append(LogEvent event) {
         if (event == null) {
             throw new IllegalArgumentException("Event cannot be null");
         }
 
-        if (logs.size() >= maxSize) {
+        while (logs.size() >= maxSize) {
             logs.remove(0);
             discardedLogCount++;
         }
@@ -92,5 +115,33 @@ public class MemAppender extends AbstractAppender {
         logs.clear();
     }
 
+    public synchronized long getDiscardedLogCount() {
+        return discardedLogCount;
+    }
+
+    
+    public synchronized List<String> getEventStrings() {
+        if (getLayout() == null) {
+            throw new IllegalStateException("Layout is required");
+        }
+
+        List<String> eventStrings = new ArrayList<>();
+
+        for (LogEvent event : logs) {
+            eventStrings.add(
+                getLayout().toSerializable(event).toString()
+            );
+        }
+
+        return Collections.unmodifiableList(eventStrings);
+    }
+
+    public synchronized void printLogs() {
+        for (String log : getEventStrings()) {
+            System.out.print(log);
+        }
+
+        clearLogs();
+    }
     
 }
