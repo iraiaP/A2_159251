@@ -7,7 +7,23 @@ import org.apache.logging.log4j.core.Layout;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+
+/*
+
+| Code  | Meaning                        |
+| ----- | ------------------------------ |
+| %d  | Date/time                      |
+| %p  | Log level (INFO, ERROR, DEBUG) |
+| %t  | Thread name                    |
+| %c  | Logger/class name              |
+| %m  | Message                        |
+| %n  | New line                       |
+| %ex | Exception stack trace          |
+
+
+*/
 
 public class MemAppender extends AbstractAppender {
 
@@ -19,7 +35,7 @@ public class MemAppender extends AbstractAppender {
 
     private MemAppender(
             String name,
-            Layout<? extends Serializable> layout,
+            Layout<? extends Serializable> layout, 
             List<LogEvent> logs,
             int maxSize) {
 
@@ -64,4 +80,17 @@ public class MemAppender extends AbstractAppender {
 
         logs.add(event.toImmutable());
     }
+
+    
+    public synchronized List<LogEvent> getCurrentLogs() {
+        return Collections.unmodifiableList(
+            new ArrayList<>(logs)
+        );
+    }
+
+    public synchronized void clearLogs() {
+        logs.clear();
+    }
+
+    
 }

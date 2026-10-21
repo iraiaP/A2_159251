@@ -1,0 +1,79 @@
+
+package assign251_2;
+
+import org.apache.logging.log4j.core.LogEvent;
+import org.apache.logging.log4j.core.impl.Log4jLogEvent;
+import org.apache.logging.log4j.core.layout.PatternLayout;
+import org.apache.logging.log4j.message.SimpleMessage;
+import org.junit.jupiter.api.Test;
+import org.apache.logging.log4j.core.impl.Log4jLogEvent;
+import org.apache.logging.log4j.message.SimpleMessage;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/*
+
+| Code  | Meaning                        |
+| ----- | ------------------------------ |
+| `%d`  | Date/time                      |
+| `%p`  | Log level (INFO, ERROR, DEBUG) |
+| `%t`  | Thread name                    |
+| `%c`  | Logger/class name              |
+| `%m`  | Message                        |
+| `%n`  | New line                       |
+| `%ex` | Exception stack trace          |
+
+
+*/
+
+public class MemAppenderTest {
+
+    @Test
+    void testSingleton() {
+
+        List<LogEvent> logs = new ArrayList<>();
+        PatternLayout layout = PatternLayout.newBuilder()
+                .withPattern("%d %m %n")
+                .build();
+
+        MemAppender first = MemAppender.getInstance(
+                "MemoryAppender", layout, logs, 10);
+
+        MemAppender second = MemAppender.getInstance(
+                "MemoryAppender", layout, logs, 10);
+
+        assertSame(first, second);
+    }
+
+    
+@Test
+void testAppendStoresLogEvent() {
+
+    MemAppender appender = MemAppender.getInstance(
+            "MemoryAppender",
+            PatternLayout.newBuilder()
+                    .withPattern("%m%n")
+                    .build(),
+            new ArrayList<>(),
+            10
+    );
+
+    LogEvent event = Log4jLogEvent.newBuilder()
+            .setLoggerName("TestLogger")
+            .setMessage(new SimpleMessage("Hello World"))
+            .build();
+
+    appender.append(event);
+
+    assertEquals(1, appender.getCurrentLogs().size());
+    assertEquals(
+            "Hello World",
+            appender.getCurrentLogs().get(0)
+                    .getMessage().getFormattedMessage()
+    );
+}
+
+}
