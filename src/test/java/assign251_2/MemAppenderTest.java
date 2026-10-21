@@ -12,6 +12,7 @@ import org.junit.jupiter.api.BeforeEach;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.LinkedList;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -196,9 +197,93 @@ public class MemAppenderTest {
 
 
 
+	@Test
+	void testChangingMaxSize() {
+		MemAppender appender = MemAppender.getInstance(
+			"MemoryAppender",
+			PatternLayout.newBuilder().setPattern("%m%n").build(),
+			new ArrayList<>(),
+			5
+		);
+
+		for (int i = 1; i <= 5; i++) {
+			LogEvent event = Log4jLogEvent.newBuilder()
+				.setMessage(new SimpleMessage("Log " + i))
+				.build();
+
+			appender.append(event);
+		}
+
+		appender.setMaxSize(2);
+
+		assertEquals(2, appender.getCurrentLogs().size());
+		assertEquals(3, appender.getDiscardedLogCount());
+		assertEquals("Log 4",
+				appender.getCurrentLogs().get(0)
+						.getMessage().getFormattedMessage());
+	}
+
+	@Test
+	void testLinkedListStorage() {
+		MemAppender appender = MemAppender.getInstance(
+				"LinkedListAppender",
+				PatternLayout.newBuilder().withPattern("%m%n").build(),
+				new LinkedList<>(),
+				3
+		);
+
+		for (int i = 1; i <= 4; i++) {
+			LogEvent event = Log4jLogEvent.newBuilder()
+					.setMessage(new SimpleMessage("Log " + i))
+					.build();
+
+			appender.append(event);
+		}
+
+		assertEquals(3, appender.getCurrentLogs().size());
+		assertEquals("Log 2",
+				appender.getCurrentLogs().get(0)
+						.getMessage().getFormattedMessage());
+	}
+
+	@Test
+	void testInvalidMaxSize() {
+		assertThrows(IllegalArgumentException.class, () -> {
+			MemAppender.getInstance(
+					"InvalidAppender",
+					PatternLayout.newBuilder().withPattern("%m%n").build(),
+					new ArrayList<>(),
+					0
+			);
+		});
+	}
+
+	@Test
+	void testPrintLogsClearsMemory() {
+		MemAppender appender = MemAppender.getInstance(
+			"MemoryAppender",
+			PatternLayout.newBuilder().withPattern("%m%n").build(),
+			new ArrayList<>(),
+			10
+		);
+
+		LogEvent event = Log4jLogEvent.newBuilder()
+				.setMessage(new SimpleMessage("Hello"))
+				.build();
+
+		appender.append(event);
+
+		long discardedBefore = appender.getDiscardedLogCount();
+
+		appender.printLogs();
+
+		assertEquals(0, appender.getCurrentLogs().size());
+		assertEquals(discardedBefore, appender.getDiscardedLogCount());
+	}
 
 
 
 
 
-        }
+
+}

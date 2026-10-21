@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MemAppender.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">assign251_2</a> &gt; <a href="index.source.html" class="el_package">assign251_2</a> &gt; <span class="el_source">MemAppender.java</span></div><h1>MemAppender.java</h1><pre class="source lang-java linenums">
+package assign251_2;
+
+import org.apache.logging.log4j.core.LogEvent;
+import org.apache.logging.log4j.core.appender.AbstractAppender;
+import org.apache.logging.log4j.core.Layout;
+
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/*
+
+| Code  | Meaning                        |
+| ----- | ------------------------------ |
+| %d  | Date/time                      |
+| %p  | Log level (INFO, ERROR, DEBUG) |
+| %t  | Thread name                    |
+| %c  | Logger/class name              |
+| %m  | Message                        |
+| %n  | New line                       |
+| %ex | Exception stack trace          |
+
+
+*/
+
+public class MemAppender extends AbstractAppender {
+
+    private static MemAppender instance;
+
+    private final List&lt;LogEvent&gt; logs;
+    private int maxSize;
+    private long discardedLogCount; 
+
+    private MemAppender(
+            String name,
+            Layout&lt;? extends Serializable&gt; layout, 
+            List&lt;LogEvent&gt; logs,
+            int maxSize) {
+
+<span class="fc" id="L42">        super(name, null, layout, true, null);</span>
+
+<span class="pc bpc" id="L44" title="1 of 2 branches missed.">        if (logs == null) {</span>
+<span class="nc" id="L45">            throw new IllegalArgumentException(&quot;Log list cannot be null&quot;);</span>
+        }
+
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        if (maxSize &lt;= 0) {</span>
+<span class="fc" id="L49">            throw new IllegalArgumentException(&quot;maxSize must be positive&quot;);</span>
+        }
+
+<span class="fc" id="L52">        this.logs = logs;</span>
+<span class="fc" id="L53">        this.maxSize = maxSize;</span>
+<span class="fc" id="L54">        this.discardedLogCount = 0;</span>
+<span class="fc" id="L55">    }</span>
+
+    public static synchronized MemAppender getInstance(
+            String name,
+            Layout&lt;? extends Serializable&gt; layout,
+            List&lt;LogEvent&gt; logs,
+            int maxSize) {
+
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        if (instance == null) {</span>
+<span class="fc" id="L64">            instance = new MemAppender(name, layout, logs, maxSize);</span>
+        }
+
+<span class="fc" id="L67">        return instance;</span>
+    }
+
+    
+    static synchronized void resetForTesting() {
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        if (instance != null) {</span>
+<span class="fc" id="L73">            instance.stop();</span>
+<span class="fc" id="L74">            instance = null;</span>
+        }
+<span class="fc" id="L76">    }</span>
+
+    
+    public synchronized int getMaxSize() {
+<span class="nc" id="L80">        return maxSize;</span>
+    }
+
+    public synchronized void setMaxSize(int maxSize) {
+<span class="pc bpc" id="L84" title="1 of 2 branches missed.">        if (maxSize &lt;= 0) {</span>
+<span class="nc" id="L85">            throw new IllegalArgumentException(</span>
+                    &quot;maxSize must be greater than zero&quot;
+            );
+        }
+
+<span class="fc" id="L90">        this.maxSize = maxSize;</span>
+
+<span class="fc bfc" id="L92" title="All 2 branches covered.">        while (logs.size() &gt; maxSize) {</span>
+<span class="fc" id="L93">            logs.remove(0);</span>
+<span class="fc" id="L94">            discardedLogCount++;</span>
+        }
+<span class="fc" id="L96">    }</span>
+
+    /*
+                Append 
+    */
+    @Override
+    public synchronized void append(LogEvent event) {
+<span class="pc bpc" id="L103" title="1 of 2 branches missed.">        if (event == null) {</span>
+<span class="nc" id="L104">            throw new IllegalArgumentException(&quot;Event cannot be null&quot;);</span>
+        }
+
+<span class="fc bfc" id="L107" title="All 2 branches covered.">        while (logs.size() &gt;= maxSize) {</span>
+<span class="fc" id="L108">            logs.remove(0);</span>
+<span class="fc" id="L109">            discardedLogCount++;</span>
+        }
+
+<span class="fc" id="L112">        logs.add(event.toImmutable());</span>
+<span class="fc" id="L113">    }</span>
+
+    
+    public synchronized List&lt;LogEvent&gt; getCurrentLogs() {
+<span class="fc" id="L117">        return Collections.unmodifiableList(</span>
+            new ArrayList&lt;&gt;(logs)
+        );
+    }
+
+    public synchronized void clearLogs() {
+<span class="fc" id="L123">        logs.clear();</span>
+<span class="fc" id="L124">    }</span>
+
+    public synchronized long getDiscardedLogCount() {
+<span class="fc" id="L127">        return discardedLogCount;</span>
+    }
+
+    
+    public synchronized List&lt;String&gt; getEventStrings() {
+<span class="pc bpc" id="L132" title="1 of 2 branches missed.">        if (getLayout() == null) {</span>
+<span class="nc" id="L133">            throw new IllegalStateException(&quot;Layout is required&quot;);</span>
+        }
+
+<span class="fc" id="L136">        List&lt;String&gt; eventStrings = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L138" title="All 2 branches covered.">        for (LogEvent event : logs) {</span>
+<span class="fc" id="L139">            eventStrings.add(</span>
+<span class="fc" id="L140">                getLayout().toSerializable(event).toString()</span>
+            );
+<span class="fc" id="L142">        }</span>
+
+<span class="fc" id="L144">        return Collections.unmodifiableList(eventStrings);</span>
+    }
+
+    public synchronized void printLogs() {
+<span class="fc bfc" id="L148" title="All 2 branches covered.">        for (String log : getEventStrings()) {</span>
+<span class="fc" id="L149">            System.out.print(log);</span>
+<span class="fc" id="L150">        }</span>
+
+<span class="fc" id="L152">        clearLogs();</span>
+<span class="fc" id="L153">    }</span>
+    
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

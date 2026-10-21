@@ -49,4 +49,27 @@ public class VelocityLayoutTest {
                 layout.toSerializable(event)
         );
     }
+
+    
+    @Test
+    void testDateAndThreadVariables() {
+        VelocityLayout layout = new VelocityLayout("$d | $t");
+
+        long timestamp = 1000000000000L;
+
+        LogEvent event = Log4jLogEvent.newBuilder()
+                .setTimeMillis(timestamp)
+                .setThreadName("TestThread")
+                .setMessage(new SimpleMessage("Hello"))
+                .build();
+
+        String result = layout.toSerializable(event);
+
+        assertEquals(
+            new java.util.Date(timestamp).toString()
+                + " | TestThread",
+            result
+        );
+    }
+
 }
