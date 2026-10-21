@@ -49,31 +49,60 @@ public class MemAppenderTest {
     }
 
     
-@Test
-void testAppendStoresLogEvent() {
+    @Test
+    void testAppendStoresLogEvent() {
 
-    MemAppender appender = MemAppender.getInstance(
-            "MemoryAppender",
-            PatternLayout.newBuilder()
-                    .withPattern("%m%n")
-                    .build(),
-            new ArrayList<>(),
-            10
-    );
+        MemAppender appender = MemAppender.getInstance(
+                "MemoryAppender",
+                PatternLayout.newBuilder()
+                        .withPattern("%m%n")
+                        .build(),
+                new ArrayList<>(),
+                10
+        );
 
-    LogEvent event = Log4jLogEvent.newBuilder()
-            .setLoggerName("TestLogger")
-            .setMessage(new SimpleMessage("Hello World"))
-            .build();
+        LogEvent event = Log4jLogEvent.newBuilder()
+                .setLoggerName("TestLogger")
+                .setMessage(new SimpleMessage("Hello World"))
+                .build();
 
-    appender.append(event);
+        appender.append(event);
 
-    assertEquals(1, appender.getCurrentLogs().size());
-    assertEquals(
-            "Hello World",
-            appender.getCurrentLogs().get(0)
-                    .getMessage().getFormattedMessage()
-    );
-}
+        assertEquals(1, appender.getCurrentLogs().size());
+        assertEquals(
+                "Hello World",
+                appender.getCurrentLogs().get(0)
+                        .getMessage().getFormattedMessage()
+        );
+    }
+
+
+    @Test
+    void testMaxSizeRemovesOldestLog() {
+        MemAppender appender = MemAppender.getInstance(
+                "MemoryAppender",
+                PatternLayout.newBuilder().withPattern("%m%n").build(),
+                new ArrayList<>(),
+                10
+        );
+
+        appender.clearLogs();
+
+        for (int i = 1; i <= 11; i++) {
+            LogEvent event = Log4jLogEvent.newBuilder()
+                    .setMessage(new SimpleMessage("Log " + i))
+                    .build();
+
+            appender.append(event);
+        }
+
+        assertEquals(10, appender.getCurrentLogs().size());
+        assertEquals(
+                "Log 2",
+                appender.getCurrentLogs().get(0)
+                        .getMessage().getFormattedMessage()
+        );
+    }
+
 
 }
