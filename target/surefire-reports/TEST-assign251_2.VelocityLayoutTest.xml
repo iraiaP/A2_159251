@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="assign251_2.VelocityLayoutTest" time="0.104" tests="3" errors="0" skipped="0" failures="0">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="assign251_2.VelocityLayoutTest" time="0.665" tests="3" errors="0" skipped="0" failures="0">
   <properties>
     <property name="java.specification.version" value="23"/>
     <property name="sun.cpu.isalist" value="amd64"/>
@@ -15,7 +15,7 @@
     <property name="sun.java.launcher" value="SUN_STANDARD"/>
     <property name="user.country" value="NZ"/>
     <property name="sun.boot.library.path" value="C:\Program Files\Java\jdk-23\bin"/>
-    <property name="sun.java.command" value="C:\Users\iraia\AppData\Local\Temp\surefire11977937254136689318\surefirebooter-20261022150427273_3.jar C:\Users\iraia\AppData\Local\Temp\surefire11977937254136689318 2026-10-22T15-04-26_624-jvmRun1 surefire-20261022150427273_1tmp surefire_0-20261022150427273_2tmp"/>
+    <property name="sun.java.command" value="C:\Users\iraia\AppData\Local\Temp\surefire2807099323092296883\surefirebooter-20261022150912907_3.jar C:\Users\iraia\AppData\Local\Temp\surefire2807099323092296883 2026-10-22T15-09-12_158-jvmRun1 surefire-20261022150912907_1tmp surefire_0-20261022150912907_2tmp"/>
     <property name="jdk.debug" value="release"/>
     <property name="surefire.test.class.path" value="C:\Users\iraia\Documents\SoftwareCon_design\assign251_2\target\test-classes;C:\Users\iraia\Documents\SoftwareCon_design\assign251_2\target\classes;C:\Users\iraia\.m2\repository\org\apache\logging\log4j\log4j-api\2.26.1\log4j-api-2.26.1.jar;C:\Users\iraia\.m2\repository\org\apache\logging\log4j\log4j-core\2.26.1\log4j-core-2.26.1.jar;C:\Users\iraia\.m2\repository\org\apache\velocity\velocity-engine-core\2.4.1\velocity-engine-core-2.4.1.jar;C:\Users\iraia\.m2\repository\org\apache\commons\commons-lang3\3.17.0\commons-lang3-3.17.0.jar;C:\Users\iraia\.m2\repository\org\slf4j\slf4j-api\1.7.36\slf4j-api-1.7.36.jar;C:\Users\iraia\.m2\repository\org\junit\jupiter\junit-jupiter\5.11.4\junit-jupiter-5.11.4.jar;C:\Users\iraia\.m2\repository\org\junit\jupiter\junit-jupiter-api\5.11.4\junit-jupiter-api-5.11.4.jar;C:\Users\iraia\.m2\repository\org\opentest4j\opentest4j\1.3.0\opentest4j-1.3.0.jar;C:\Users\iraia\.m2\repository\org\junit\platform\junit-platform-commons\1.11.4\junit-platform-commons-1.11.4.jar;C:\Users\iraia\.m2\repository\org\apiguardian\apiguardian-api\1.1.2\apiguardian-api-1.1.2.jar;C:\Users\iraia\.m2\repository\org\junit\jupiter\junit-jupiter-params\5.11.4\junit-jupiter-params-5.11.4.jar;C:\Users\iraia\.m2\repository\org\junit\jupiter\junit-jupiter-engine\5.11.4\junit-jupiter-engine-5.11.4.jar;C:\Users\iraia\.m2\repository\org\junit\platform\junit-platform-engine\1.11.4\junit-platform-engine-1.11.4.jar;"/>
     <property name="sun.cpu.endian" value="little"/>
@@ -30,7 +30,7 @@
     <property name="line.separator" value="&#10;"/>
     <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
     <property name="java.specification.name" value="Java Platform API Specification"/>
-    <property name="surefire.real.class.path" value="C:\Users\iraia\AppData\Local\Temp\surefire11977937254136689318\surefirebooter-20261022150427273_3.jar"/>
+    <property name="surefire.real.class.path" value="C:\Users\iraia\AppData\Local\Temp\surefire2807099323092296883\surefirebooter-20261022150912907_3.jar"/>
     <property name="user.script" value=""/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
     <property name="java.runtime.version" value="23.0.1+11-39"/>
@@ -58,7 +58,7 @@
     <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
     <property name="java.class.version" value="67.0"/>
   </properties>
-  <testcase name="testVelocityFormatting" classname="assign251_2.VelocityLayoutTest" time="0.038"/>
-  <testcase name="testDateAndThreadVariables" classname="assign251_2.VelocityLayoutTest" time="0.017"/>
-  <testcase name="testChangingPattern" classname="assign251_2.VelocityLayoutTest" time="0.016"/>
+  <testcase name="testVelocityFormatting" classname="assign251_2.VelocityLayoutTest" time="0.159"/>
+  <testcase name="testDateAndThreadVariables" classname="assign251_2.VelocityLayoutTest" time="0.072"/>
+  <testcase name="testChangingPattern" classname="assign251_2.VelocityLayoutTest" time="0.183"/>
 </testsuite>
