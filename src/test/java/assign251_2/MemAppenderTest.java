@@ -227,7 +227,7 @@ public class MemAppenderTest {
 	void testLinkedListStorage() {
 		MemAppender appender = MemAppender.getInstance(
 				"LinkedListAppender",
-				PatternLayout.newBuilder().withPattern("%m%n").build(),
+				PatternLayout.newBuilder().setPattern("%m%n").build(),
 				new LinkedList<>(),
 				3
 		);
@@ -251,7 +251,7 @@ public class MemAppenderTest {
 		assertThrows(IllegalArgumentException.class, () -> {
 			MemAppender.getInstance(
 					"InvalidAppender",
-					PatternLayout.newBuilder().withPattern("%m%n").build(),
+					PatternLayout.newBuilder().setPattern("%m%n").build(),
 					new ArrayList<>(),
 					0
 			);
@@ -262,7 +262,7 @@ public class MemAppenderTest {
 	void testPrintLogsClearsMemory() {
 		MemAppender appender = MemAppender.getInstance(
 			"MemoryAppender",
-			PatternLayout.newBuilder().withPattern("%m%n").build(),
+			PatternLayout.newBuilder().setPattern("%m%n").build(),
 			new ArrayList<>(),
 			10
 		);

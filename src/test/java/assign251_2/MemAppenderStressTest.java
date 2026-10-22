@@ -4,7 +4,6 @@ package assign251_2;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
-
 import java.io.Serializable;
 
 import org.apache.logging.log4j.core.LogEvent;
@@ -13,52 +12,76 @@ import org.apache.logging.log4j.core.layout.PatternLayout;
 import org.apache.logging.log4j.message.SimpleMessage;
 import org.apache.logging.log4j.core.Layout;
 
-
 public class MemAppenderStressTest {
 
     public static void main(String[] args) {
 
-        int[] sizes = {1, 10, 100, 1000, 10000};
-		int numberOfLogs = 1000000;
+        int[] sizes = {100, 1000, 100000};
+        int numberOfLogs = 1000000;
 
-		System.out.println("Starting benchmarks in 10 seconds...");
+        System.out.println("========================================");
+        System.out.println("       MEMAPPENDER STRESS TESTS");
+        System.out.println("========================================");
+        System.out.printf("Additional logs per test: %,d%n%n",
+                numberOfLogs);
 
-		try {
-			Thread.sleep(10000);
-		} catch (InterruptedException e) {
-			Thread.currentThread().interrupt();
-		}
-        System.out.println("Starting stress tests...");
+        System.out.printf(
+                "%-12s %12s %16s %16s%n",
+                "List Type", "maxSize", "Before (ms)", "After (ms)"
+        );
 
+        System.out.println(
+                "------------------------------------------------------------"
+        );
+
+        // Compare ArrayList and LinkedList at each size
         for (int size : sizes) {
-            runTest("ArrayList", new ArrayList<>(),
-                    size, numberOfLogs);
 
-            runTest("LinkedList", new LinkedList<>(),
-                    size, numberOfLogs);
+            runTest(
+                    "ArrayList",
+                    new ArrayList<>(),
+                    size,
+                    numberOfLogs
+            );
+
+            runTest(
+                    "LinkedList",
+                    new LinkedList<>(),
+                    size,
+                    numberOfLogs
+            );
+
+            System.out.println(
+                    "------------------------------------------------------------"
+            );
         }
 
-		System.out.println("\nLayout comparison:");
+        System.out.println("\n========================================");
+        System.out.println("          LAYOUT COMPARISON");
+        System.out.println("========================================");
 
-		testLayout(
-			"PatternLayout",
-			PatternLayout.newBuilder()
-					.setPattern("[%p] %c: %m%n")
-					.build()
-		);
+        System.out.printf(
+                "%-18s %14s %16s%n",
+                "Layout", "Events", "Time (ms)"
+        );
 
-		testLayout(
-			"VelocityLayout",
-			new VelocityLayout("[$p] $c: $m$n")
-		);
+        System.out.println(
+                "--------------------------------------------------"
+        );
 
-	System.out.println("stress testing finished. Keep open for VisualVM");
+        testLayout(
+                "PatternLayout",
+                PatternLayout.newBuilder()
+                        .setPattern("[%p] %c: %m%n")
+                        .build()
+        );
 
-		try {
-			Thread.sleep(120000);
-		} catch (InterruptedException e) {
-			Thread.currentThread().interrupt();
-		}
+        testLayout(
+                "VelocityLayout",
+                new VelocityLayout("[$p] $c: $m$n")
+        );
+
+        System.out.println("\nAll stress tests completed.");
     }
 
     private static void runTest(
@@ -82,60 +105,76 @@ public class MemAppenderStressTest {
                 .setMessage(new SimpleMessage("Stress test"))
                 .build();
 
-        long startTime = System.nanoTime();
+        // Phase 1: Fill buffer to maxSize
+        long startBefore = System.nanoTime();
+
+        for (int i = 0; i < maxSize; i++) {
+            appender.append(event);
+        }
+
+        long endBefore = System.nanoTime();
+
+        // Phase 2: Append after maxSize is reached
+        long startAfter = System.nanoTime();
 
         for (int i = 0; i < numberOfLogs; i++) {
             appender.append(event);
         }
 
-        long endTime = System.nanoTime();
+        long endAfter = System.nanoTime();
 
-        double elapsedMs = (endTime - startTime) / 1_000_000.0;
+        double beforeMs =
+                (endBefore - startBefore) / 1_000_000.0;
+
+        double afterMs =
+                (endAfter - startAfter) / 1_000_000.0;
 
         System.out.printf(
-			"%s | maxSize=%d | logs=%d | time=%.2f ms%n",
-			listType,
-			maxSize,
-			numberOfLogs,
-			elapsedMs
+                "%-12s %,12d %,16.2f %,16.2f%n",
+                listType,
+                maxSize,
+                beforeMs,
+                afterMs
         );
     }
 
+    private static void testLayout(
+            String layoutName,
+            Layout<? extends Serializable> layout) {
 
-	private static void testLayout(String layoutName, Layout<? extends Serializable> layout) {
+        MemAppender.resetForTesting();
 
-		MemAppender.resetForTesting();
+        MemAppender appender = MemAppender.getInstance(
+                "LayoutTest",
+                layout,
+                new ArrayList<>(),
+                10000
+        );
 
-		MemAppender appender = MemAppender.getInstance(
-				"LayoutTest",
-				layout,
-				new ArrayList<>(),
-				10000
-		);
+        LogEvent event = Log4jLogEvent.newBuilder()
+                .setLoggerName("StressLogger")
+                .setLevel(org.apache.logging.log4j.Level.INFO)
+                .setMessage(new SimpleMessage("Testing layout"))
+                .build();
 
-		LogEvent event = Log4jLogEvent.newBuilder()
-				.setLoggerName("StressLogger")
-				.setLevel(org.apache.logging.log4j.Level.INFO)
-				.setMessage(new SimpleMessage("Testing layout"))
-				.build();
+        for (int i = 0; i < 10000; i++) {
+            appender.append(event);
+        }
 
-		for (int i = 0; i < 10000; i++) {
-			appender.append(event);
-		}
+        long start = System.nanoTime();
 
-		long start = System.nanoTime();
+        List<String> formattedLogs = appender.getEventStrings();
 
-		List<String> formattedLogs = appender.getEventStrings();
+        long end = System.nanoTime();
 
-		long end = System.nanoTime();
+        double elapsedMs =
+                (end - start) / 1_000_000.0;
 
-		System.out.printf(
-			"%s | formatted=%d | time=%.2f ms%n",
-			layoutName,
-			formattedLogs.size(),
-			(end - start) / 1_000_000.0
-		);
-	}
-
-
+        System.out.printf(
+                "%-18s %,14d %,16.2f%n",
+                layoutName,
+                formattedLogs.size(),
+                elapsedMs
+        );
+    }
 }
